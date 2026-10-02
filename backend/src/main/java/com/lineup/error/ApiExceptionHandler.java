@@ -1,6 +1,7 @@
 package com.lineup.error;
 
 import com.lineup.autenticacao.CredenciaisInvalidas;
+import com.lineup.autenticacao.EscolaInativa;
 import com.lineup.autenticacao.MuitasTentativas;
 import com.lineup.autenticacao.RefreshTokenInvalido;
 import com.lineup.escola.EscolaNaoEncontrada;
@@ -40,6 +41,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RefreshTokenInvalido.class)
     ProblemDetail refreshTokenInvalido(RefreshTokenInvalido e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    @ExceptionHandler(EscolaInativa.class)
+    ProblemDetail escolaInativa(EscolaInativa e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
     @ExceptionHandler(MuitasTentativas.class)

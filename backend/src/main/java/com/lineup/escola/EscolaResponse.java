@@ -12,6 +12,7 @@ public record EscolaResponse(
         String praia,
         String cidade,
         String uf,
+        boolean ativo,
         Instant criadoEm,
         Instant atualizadoEm
 ) {
@@ -26,6 +27,7 @@ public record EscolaResponse(
                 escola.getPraia(),
                 escola.getCidade(),
                 escola.getUf(),
+                escola.isAtivo(),
                 escola.getCriadoEm(),
                 escola.getAtualizadoEm()
         );
