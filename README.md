@@ -6,18 +6,25 @@ Java 25, Spring Boot 4.1 e PostgreSQL 17.
 
 ## Rodando
 
-Banco:
-
 ```bash
 docker compose up -d
+cd backend && ./mvnw spring-boot:run
 ```
 
-Copie `.env.example` para `.env`, preencha, e carregue antes de subir:
+No profile `dev`, que é o padrão, a aplicação gera sozinha a chave que assina os
+tokens e avisa no log. Ela muda a cada reinício, então os tokens emitidos antes
+param de valer e você faz login de novo.
+
+Para uma chave fixa, copie `.env.example` para `.env`, gere a sua com
+`openssl rand -base64 48` e carregue antes de subir:
 
 ```bash
 set -a && source .env && set +a
 cd backend && ./mvnw spring-boot:run
 ```
+
+Fora do `dev` a variável `LINEUP_TOKEN_SEGREDO` é obrigatória, e sem ela a
+aplicação não sobe.
 
 A documentação da API fica em http://localhost:8080/swagger-ui.html, só no
 profile `dev`.
