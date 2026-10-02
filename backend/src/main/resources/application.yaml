@@ -19,7 +19,8 @@ server:
 
 lineup:
   token:
-    # Chave de assinatura em base64. Gere com: openssl rand -base64 48
-    segredo: ${LINEUP_TOKEN_SEGREDO}
+    # Chave de assinatura em base64, obrigatória fora do profile dev, onde a
+    # aplicação gera uma. Gere com: openssl rand -base64 48
+    segredo: ${LINEUP_TOKEN_SEGREDO:}
     validade-do-access-token: 15m
     validade-do-refresh-token: 7d
