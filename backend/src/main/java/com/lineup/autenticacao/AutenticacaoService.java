@@ -1,6 +1,7 @@
 package com.lineup.autenticacao;
 
 import com.lineup.config.TokenProperties;
+import com.lineup.escola.EscolaService;
 import com.lineup.usuario.UsuarioAutenticado;
 import com.lineup.usuario.UsuarioService;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -20,17 +21,20 @@ import java.util.UUID;
 class AutenticacaoService {
 
     private final UsuarioService usuarios;
+    private final EscolaService escolas;
     private final JwtEncoder jwtEncoder;
     private final TokenProperties propriedades;
     private final LimitadorDeTentativas limitador;
     private final RefreshTokenService refreshTokens;
 
     AutenticacaoService(UsuarioService usuarios,
+                        EscolaService escolas,
                         JwtEncoder jwtEncoder,
                         TokenProperties propriedades,
                         LimitadorDeTentativas limitador,
                         RefreshTokenService refreshTokens) {
         this.usuarios = usuarios;
+        this.escolas = escolas;
         this.jwtEncoder = jwtEncoder;
         this.propriedades = propriedades;
         this.limitador = limitador;
@@ -52,6 +56,8 @@ class AutenticacaoService {
         limitador.registrarAcerto(ip, request.email());
 
         UsuarioAutenticado usuario = encontrado.get();
+        exigirEscolaAtiva(usuario);
+
         return responder(usuario, refreshTokens.emitir(usuario.id(), UUID.randomUUID()));
     }
 
@@ -62,12 +68,22 @@ class AutenticacaoService {
         UsuarioAutenticado usuario = usuarios.porId(consumido.getUsuarioId())
                 .orElseThrow(RefreshTokenInvalido::new);
 
+        exigirEscolaAtiva(usuario);
+
         return responder(usuario, refreshTokens.emitir(usuario.id(), consumido.getFamilia()));
     }
 
     @Transactional
     void sair(String refreshToken) {
         refreshTokens.revogarSessao(refreshToken);
+    }
+
+    // Um access token já emitido continua valendo até vencer, então desativar
+    // uma escola tira o pessoal dela em até quinze minutos
+    private void exigirEscolaAtiva(UsuarioAutenticado usuario) {
+        if (usuario.escolaId() != null && !escolas.estaAtiva(usuario.escolaId())) {
+            throw new EscolaInativa();
+        }
     }
 
     private TokenResponse responder(UsuarioAutenticado usuario, String refreshToken) {

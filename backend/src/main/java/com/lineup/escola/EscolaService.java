@@ -9,12 +9,17 @@ import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
-class EscolaService {
+public class EscolaService {
 
     private final EscolaRepository repository;
 
     EscolaService(EscolaRepository repository) {
         this.repository = repository;
+    }
+
+    // A classe é pública por causa deste método. O resto continua fechado no pacote.
+    public boolean estaAtiva(UUID id) {
+        return repository.existsByIdAndAtivoTrue(id);
     }
 
     @Transactional
