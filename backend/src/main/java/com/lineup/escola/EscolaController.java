@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -41,6 +42,12 @@ class EscolaController {
         return ResponseEntity.created(endereco).body(escola);
     }
 
+    @GetMapping
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    List<EscolaResponse> listar() {
+        return service.listar();
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("@acesso.naEscola(#id, authentication)")
     EscolaResponse buscarPorId(@PathVariable UUID id) {
@@ -51,5 +58,18 @@ class EscolaController {
     @PreAuthorize("@acesso.naEscola(#id, authentication)")
     EscolaResponse atualizar(@PathVariable UUID id, @Valid @RequestBody EscolaRequest request) {
         return service.atualizar(id, request);
+    }
+
+    // desativar tira todo mundo da escola do ar.
+    @PostMapping("/{id}/desativar")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    EscolaResponse desativar(@PathVariable UUID id) {
+        return service.desativar(id);
+    }
+
+    @PostMapping("/{id}/ativar")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    EscolaResponse ativar(@PathVariable UUID id) {
+        return service.ativar(id);
     }
 }

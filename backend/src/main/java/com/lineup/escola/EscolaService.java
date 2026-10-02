@@ -1,8 +1,10 @@
 package com.lineup.escola;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -22,6 +24,10 @@ class EscolaService {
         return EscolaResponse.from(repository.save(escola));
     }
 
+    List<EscolaResponse> listar() {
+        return repository.findAll(Sort.by("nome")).stream().map(EscolaResponse::from).toList();
+    }
+
     EscolaResponse buscarPorId(UUID id) {
         return EscolaResponse.from(buscarEntidade(id));
     }
@@ -32,6 +38,23 @@ class EscolaService {
         aplicar(request, escola);
         // O @LastModifiedDate é preenchido no @PreUpdate, que o JPA dispara no
         // flush. Sem forçar aqui, a resposta sairia com o valor anterior.
+        repository.flush();
+        return EscolaResponse.from(escola);
+    }
+
+    @Transactional
+    EscolaResponse desativar(UUID id) {
+        return mudarAtivo(id, false);
+    }
+
+    @Transactional
+    EscolaResponse ativar(UUID id) {
+        return mudarAtivo(id, true);
+    }
+
+    private EscolaResponse mudarAtivo(UUID id, boolean ativo) {
+        Escola escola = buscarEntidade(id);
+        escola.setAtivo(ativo);
         repository.flush();
         return EscolaResponse.from(escola);
     }

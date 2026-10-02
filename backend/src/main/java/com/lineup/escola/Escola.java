@@ -33,4 +33,7 @@ class Escola extends Auditavel {
 
     @Column(length = 2)
     private String uf;
+
+    @Column(nullable = false)
+    private boolean ativo = true;
 }
