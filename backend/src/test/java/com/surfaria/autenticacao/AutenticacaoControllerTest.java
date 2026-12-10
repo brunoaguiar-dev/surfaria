@@ -42,7 +42,7 @@ class AutenticacaoControllerTest {
         mvc.perform(post(ApiPaths.AUTH + "/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"bruno@lineup.com","senha":"uma-senha"}
+                                {"email":"bruno@example.com","senha":"uma-senha"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("um.token.qualquer"));
@@ -55,7 +55,7 @@ class AutenticacaoControllerTest {
         mvc.perform(post(ApiPaths.AUTH + "/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"bruno@lineup.com","senha":"errada"}
+                                {"email":"bruno@example.com","senha":"errada"}
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
@@ -69,7 +69,7 @@ class AutenticacaoControllerTest {
         mvc.perform(post(ApiPaths.AUTH + "/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"bruno@lineup.com","senha":"errada"}
+                                {"email":"bruno@example.com","senha":"errada"}
                                 """))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))

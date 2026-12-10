@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class LimitadorDeTentativasTest {
 
     private static final String IP = "200.0.0.1";
-    private static final String EMAIL = "bruno@lineup.com";
+    private static final String EMAIL = "bruno@example.com";
 
     private final LimitadorDeTentativas limitador = new LimitadorDeTentativas();
 
@@ -47,7 +47,7 @@ class LimitadorDeTentativasTest {
     void oMesmoIpComOutroEmailContinuaContando() {
         registrarFalhas(10);
 
-        assertThatThrownBy(() -> limitador.verificar(IP, "outro@lineup.com"))
+        assertThatThrownBy(() -> limitador.verificar(IP, "outro@example.com"))
                 .isInstanceOf(MuitasTentativas.class);
     }
 

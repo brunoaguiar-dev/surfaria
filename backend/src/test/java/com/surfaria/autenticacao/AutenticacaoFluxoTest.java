@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers
 class AutenticacaoFluxoTest {
 
-    private static final String EMAIL = "bruno@lineup.com";
+    private static final String EMAIL = "bruno@example.com";
     private static final String SENHA = "uma-senha-qualquer";
 
     @Container
@@ -77,7 +77,7 @@ class AutenticacaoFluxoTest {
     @Test
     void adminDeEscolaDesativadaNaoLoga() throws Exception {
         UUID escola = UUID.randomUUID();
-        String email = "professor@lineup.com";
+        String email = "professor@example.com";
 
         jdbc.sql("INSERT INTO escola (id, nome, ativo) VALUES (:id, 'Escola Fechada', false)")
                 .param("id", escola)
