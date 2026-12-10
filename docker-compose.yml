@@ -1,15 +1,15 @@
 services:
   db:
     image: postgres:17
-    container_name: lineup-db
+    container_name: surfaria-db
     environment:
-      POSTGRES_DB: lineup
-      POSTGRES_USER: lineup
-      POSTGRES_PASSWORD: lineup
+      POSTGRES_DB: surfaria
+      POSTGRES_USER: surfaria
+      POSTGRES_PASSWORD: surfaria
     ports:
       - "5432:5432"
     volumes:
-      - lineup-pgdata:/var/lib/postgresql/data
+      - surfaria-pgdata:/var/lib/postgresql/data
 
 volumes:
-  lineup-pgdata:
+  surfaria-pgdata:
