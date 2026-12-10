@@ -16,6 +16,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -116,6 +117,36 @@ class EscolaControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void superAdminListaAsEscolas() throws Exception {
+        given(service.listar()).willReturn(List.of(umaResposta()));
+
+        mvc.perform(get(EscolaController.BASE_PATH))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].ativo").value(true));
+    }
+
+    @Test
+    void adminDeEscolaNaoListaAsEscolas() throws Exception {
+        mvc.perform(get(EscolaController.BASE_PATH).with(comoAdminDa(ID)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void superAdminDesativaUmaEscola() throws Exception {
+        given(service.desativar(ID)).willReturn(umaRespostaInativa());
+
+        mvc.perform(post(EscolaController.BASE_PATH + "/" + ID + "/desativar"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ativo").value(false));
+    }
+
+    @Test
+    void adminDeEscolaNaoDesativaAPropriaEscola() throws Exception {
+        mvc.perform(post(EscolaController.BASE_PATH + "/" + ID + "/desativar").with(comoAdminDa(ID)))
+                .andExpect(status().isForbidden());
+    }
+
     private static SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor comoAdminDa(UUID escolaId) {
         return jwt()
                 .jwt(token -> token.claim("papel", "ADMIN_ESCOLA").claim("escolaId", escolaId.toString()))
@@ -126,9 +157,15 @@ class EscolaControllerTest {
         return "http://localhost" + EscolaController.BASE_PATH + "/" + ID;
     }
 
+    private EscolaResponse umaRespostaInativa() {
+        EscolaResponse ativa = umaResposta();
+        return new EscolaResponse(ativa.id(), ativa.nome(), null, null, null,
+                null, null, ativa.uf(), false, ativa.criadoEm(), ativa.atualizadoEm());
+    }
+
     private EscolaResponse umaResposta() {
         Instant agora = Instant.parse("2026-09-20T19:15:32Z");
         return new EscolaResponse(ID, "Surf Leste Oeste", null, null, null,
-                null, null, "CE", agora, agora);
+                null, null, "CE", true, agora, agora);
     }
 }

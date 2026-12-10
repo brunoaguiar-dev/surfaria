@@ -75,6 +75,33 @@ class AutenticacaoFluxoTest {
     }
 
     @Test
+    void adminDeEscolaDesativadaNaoLoga() throws Exception {
+        UUID escola = UUID.randomUUID();
+        String email = "professor@lineup.com";
+
+        jdbc.sql("INSERT INTO escola (id, nome, ativo) VALUES (:id, 'Escola Fechada', false)")
+                .param("id", escola)
+                .update();
+
+        jdbc.sql("""
+                INSERT INTO usuario (escola_id, email, senha_hash, papel)
+                VALUES (:escola, :email, :hash, 'ADMIN_ESCOLA')
+                ON CONFLICT DO NOTHING
+                """)
+                .param("escola", escola)
+                .param("email", email)
+                .param("hash", passwordEncoder.encode(SENHA))
+                .update();
+
+        mvc.perform(post(ApiPaths.AUTH + "/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"%s","senha":"%s"}
+                                """.formatted(email, SENHA)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void renovarTrocaOsDoisTokens() throws Exception {
         JsonNode login = logar();
         JsonNode renovado = renovar(login.get("refreshToken").asText(), status().isOk());
