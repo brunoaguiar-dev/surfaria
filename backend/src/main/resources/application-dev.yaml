@@ -2,9 +2,9 @@
 # Banco vazio, só escuta em localhost. Produção lê de variável de ambiente.
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/lineup
-    username: lineup
-    password: lineup
+    url: jdbc:postgresql://localhost:5432/surfaria
+    username: surfaria
+    password: surfaria
 
   jpa:
     properties:

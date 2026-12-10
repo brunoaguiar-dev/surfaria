@@ -1,0 +1,10 @@
+package com.surfaria.escola;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.UUID;
+
+interface EscolaRepository extends JpaRepository<Escola, UUID> {
+
+    boolean existsByIdAndAtivoTrue(UUID id);
+}

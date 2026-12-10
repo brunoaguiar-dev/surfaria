@@ -1,4 +1,4 @@
-# LineUp
+# Surfaria
 
 Sistema de gestão e agendamento para escola de surf.
 
@@ -23,7 +23,7 @@ set -a && source .env && set +a
 cd backend && ./mvnw spring-boot:run
 ```
 
-Fora do `dev` a variável `LINEUP_TOKEN_SEGREDO` é obrigatória, e sem ela a
+Fora do `dev` a variável `SURFARIA_TOKEN_SEGREDO` é obrigatória, e sem ela a
 aplicação não sobe.
 
 A documentação da API fica em http://localhost:8080/swagger-ui.html, só no
